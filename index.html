@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coût réel d'un placement : tontine / assurance-vie</title>
+<style>
+:root{
+  --encre:#132538;
+  --ardoise:#2C4359;
+  --acier:#5B7189;
+  --brume:#9BAAB9;
+  --papier:#EDF1F3;
+  --carte:#FFFFFF;
+  --trait:#D3DCE2;
+  --bronze:#A8763E;
+  --bronze-clair:#C9985C;
+  --rouille:#8F3B2C;
+  --vert:#3F6B52;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--papier);
+  color:var(--encre);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 72px}
+
+/* ---------- bandeau ---------- */
+header{background:var(--encre);color:#fff;padding:22px 0 20px;margin-bottom:28px}
+header .wrap{padding-bottom:0}
+.marque{font-family:var(--serif);font-size:19px;letter-spacing:.16em;text-transform:uppercase;color:#fff}
+.marque span{color:var(--bronze-clair)}
+.baseline{font-size:12px;color:var(--brume);letter-spacing:.05em;margin-top:2px}
+h1{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.18;margin:18px 0 6px;max-width:24ch}
+.chapo{color:var(--brume);max-width:62ch;font-size:14.5px;margin:0}
+
+/* ---------- structure ---------- */
+.grille{display:grid;grid-template-columns:330px 1fr;gap:24px;align-items:start}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:3px}
+.carte>.titre{
+  font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--acier);padding:14px 20px;border-bottom:1px solid var(--trait);margin:0;
+}
+.corps{padding:20px}
+.panneau{position:sticky;top:16px}
+
+/* ---------- formulaire ---------- */
+label{display:block;font-size:12px;font-weight:600;color:var(--ardoise);margin:0 0 5px;letter-spacing:.02em}
+.aide{font-size:11.5px;color:var(--acier);font-weight:400;margin-top:4px;line-height:1.35}
+input[type=number],select{
+  width:100%;padding:9px 10px;border:1px solid var(--trait);border-radius:2px;background:#fff;
+  font-family:var(--mono);font-size:14px;color:var(--encre);font-variant-numeric:tabular-nums;
+}
+select{font-family:var(--sans);font-size:13.5px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--bronze);outline-offset:1px}
+.champ{margin-bottom:16px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sep{border:0;border-top:1px solid var(--trait);margin:20px 0}
+.legende{font-family:var(--serif);font-size:15px;margin:0 0 12px;color:var(--encre)}
+.legende b{font-weight:400;border-bottom:2px solid var(--bronze);padding-bottom:2px}
+
+input[type=range]{width:100%;accent-color:var(--bronze);margin:2px 0 0}
+.duree-val{font-family:var(--mono);font-size:22px;color:var(--encre);font-variant-numeric:tabular-nums}
+.duree-val small{font-size:12px;color:var(--acier);font-family:var(--sans)}
+
+.bascule{display:flex;border:1px solid var(--trait);border-radius:2px;overflow:hidden}
+.bascule button{
+  flex:1;border:0;background:#fff;padding:9px 6px;font-size:12px;font-family:var(--sans);
+  color:var(--acier);cursor:pointer;line-height:1.25
+}
+.bascule button[aria-pressed=true]{background:var(--encre);color:#fff}
+
+/* ---------- verdict ---------- */
+.verdict{background:var(--encre);color:#fff;border-radius:3px;padding:24px 26px;margin-bottom:24px}
+.verdict .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--bronze-clair);margin-bottom:10px}
+.verdict p{font-family:var(--serif);font-size:22px;line-height:1.35;margin:0;color:#fff}
+.verdict p em{font-style:normal;color:var(--bronze-clair)}
+
+/* ---------- chiffres ---------- */
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--trait);border:1px solid var(--trait);border-radius:3px;overflow:hidden;margin-bottom:24px}
+.chiffre{background:#fff;padding:16px 18px}
+.chiffre .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--acier);margin-bottom:8px;min-height:28px}
+.chiffre .v{font-family:var(--mono);font-size:25px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.chiffre .u{font-size:12px;color:var(--acier);margin-top:3px}
+.t{color:var(--bronze)}
+.a{color:var(--ardoise)}
+.d{color:var(--rouille)}
+
+/* ---------- graphiques ---------- */
+.figure{margin-bottom:24px}
+figcaption{font-size:12px;color:var(--acier);padding:12px 20px 16px;border-top:1px solid var(--trait);line-height:1.45}
+svg{display:block;width:100%;height:auto}
+.cles{display:flex;gap:18px;flex-wrap:wrap;padding:14px 20px 0;font-size:12.5px;color:var(--ardoise)}
+.cles i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+
+/* ---------- tableau ---------- */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:9px 20px;font-size:13.5px;border-bottom:1px solid var(--trait)}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--acier);font-weight:700;background:#F8FAFB}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono)}
+td:first-child{font-family:var(--sans);color:var(--acier)}
+tbody tr:last-child td{border-bottom:0;font-weight:700;background:#F8FAFB}
+
+/* ---------- script ---------- */
+.script{background:#FBF7F1;border:1px solid #E6D8C2;border-left:3px solid var(--bronze);border-radius:3px;padding:20px 22px;margin-bottom:24px}
+.script h3{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--bronze);margin:0 0 10px;font-weight:700}
+.script p{font-family:var(--serif);font-size:16px;line-height:1.55;margin:0 0 10px}
+.script p:last-child{margin-bottom:0}
+
+/* ---------- avertissements ---------- */
+.reserves{background:#fff;border:1px solid var(--trait);border-radius:3px;padding:22px 24px}
+.reserves h3{font-family:var(--serif);font-weight:400;font-size:18px;margin:0 0 4px}
+.reserves > p{font-size:13px;color:var(--acier);margin:0 0 16px}
+.reserves ul{margin:0;padding:0;list-style:none}
+.reserves li{font-size:13.5px;line-height:1.5;padding:10px 0 10px 26px;border-top:1px solid var(--trait);position:relative;color:var(--ardoise)}
+.reserves li::before{content:"—";position:absolute;left:0;top:10px;color:var(--bronze)}
+.reserves li b{color:var(--encre);font-weight:600}
+.mention{font-size:11.5px;color:var(--acier);line-height:1.5;margin-top:20px;padding-top:16px;border-top:1px solid var(--trait)}
+
+/* ---------- allocation ---------- */
+.ligne-alloc{display:grid;grid-template-columns:1fr 62px 18px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--trait)}
+.ligne-alloc:first-child{border-top:0}
+.ligne-alloc .nom{font-size:12.5px;line-height:1.3;color:var(--encre)}
+.ligne-alloc .nom small{display:block;color:var(--acier);font-size:11px;font-family:var(--mono)}
+.ligne-alloc input{padding:6px 7px;font-size:13px;text-align:right}
+.ligne-alloc .sup{border:0;background:none;color:var(--brume);font-size:17px;line-height:1;cursor:pointer;padding:0}
+.ligne-alloc .sup:hover{color:var(--rouille)}
+.alloc-pied{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0 0;border-top:1px solid var(--trait);font-size:12px;color:var(--acier);font-family:var(--mono)}
+.alloc-pied .lien{border:0;background:none;color:var(--bronze);font-size:12px;font-family:var(--sans);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px}
+.alloc-vide{font-size:12.5px;color:var(--acier);padding:10px 0;font-style:italic}
+.hors{color:var(--rouille)}
+
+.barre-outils{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 22px;flex-wrap:wrap}
+.imprimer{background:#fff;border:1px solid var(--trait);color:var(--ardoise);font-size:12.5px;padding:9px 16px;border-radius:2px;cursor:pointer;font-family:var(--sans)}
+.imprimer:hover{border-color:var(--bronze);color:var(--bronze)}
+.source{font-size:11.5px;color:var(--acier)}
+
+@media (max-width:900px){
+  .grille{grid-template-columns:1fr}
+  .panneau{position:static}
+  .chiffres{grid-template-columns:1fr}
+  h1{font-size:24px}
+  .verdict p{font-size:18px}
+  .wrap{padding:0 16px 48px}
+}
+@media print{
+  body{background:#fff}
+  header{background:#fff;color:var(--encre);border-bottom:2px solid var(--encre)}
+  .marque,h1,.verdict p{color:var(--encre)}
+  .chapo,.baseline{color:var(--acier)}
+  .verdict{background:#fff;border:1px solid var(--trait)}
+  .verdict .eyebrow,.verdict p em{color:var(--bronze)}
+  .panneau,.imprimer{display:none}
+  .grille{grid-template-columns:1fr}
+  .figure,.carte,.reserves,.script{break-inside:avoid}
+}
+@media (prefers-reduced-motion:no-preference){
+  .val-anim{transition:color .2s}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="marque">Comparateur de <span>coûts</span></div>
+    <div class="baseline">Tontine / assurance-vie en unités de compte</div>
+    <h1>Ce que coûte réellement un placement, une fois la durée prise en compte</h1>
+    <p class="chapo">Un frais prélevé une seule fois et un frais prélevé chaque année ne se comparent pas en pourcentage brut. Ils se comparent en coût annuel équivalent, sur la durée réelle de détention.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div class="wrap" id="diagWrap">
+    <div id="diag" style="display:none;background:#FBEDEA;border:1px solid #E0B4AA;border-left:3px solid #8F3B2C;color:#6E2C21;padding:14px 18px;border-radius:3px;margin-bottom:20px;font-size:13.5px;line-height:1.5"></div>
+  </div>
+
+  <div class="barre-outils">
+    <div class="source">Données des supports : tableau d'information relatif aux supports du contrat, exercice 2024. &nbsp;·&nbsp; <b>Version 5</b></div>
+    <button class="imprimer" onclick="window.print()">Imprimer / PDF</button>
+  </div>
+
+  <div class="grille">
+
+    <!-- ================= PARAMÈTRES ================= -->
+    <form class="carte panneau" id="params" onsubmit="return false">
+      <p class="titre">Paramètres</p>
+      <div class="corps">
+
+        <div class="champ">
+          <label for="montant">Capital placé</label>
+          <input type="number" id="montant" value="100000" min="1000" step="1000">
+        </div>
+
+        <div class="champ">
+          <label for="duree">Durée de l'engagement tontinier</label>
+          <div class="duree-val"><span id="dureeAff">20</span> <small>ans</small></div>
+          <input type="range" id="duree" min="8" max="25" step="1" value="20">
+          <p class="aide">L'adhésion se souscrit de 8 ans minimum à 25 ans maximum.</p>
+        </div>
+
+        <hr class="sep">
+        <p class="legende"><b>Tontine</b></p>
+
+        <div class="duo">
+          <div class="champ">
+            <label for="feT">Frais sur versement</label>
+            <input type="number" id="feT" value="18.5" step="0.1" min="0" max="40">
+          </div>
+          <div class="champ">
+            <label for="fgT">Frais annuels</label>
+            <input type="number" id="fgT" value="0" step="0.05" min="0" max="5">
+          </div>
+        </div>
+        <p class="aide" style="margin-top:-6px">Aucun frais annuel n'est prélevé sur l'adhésion : le versement est chargé une seule fois, à l'entrée. Le second champ reste ouvert pour tester une hypothèse.</p>
+
+        <hr class="sep">
+        <p class="legende"><b>Assurance-vie</b> en unités de compte</p>
+
+        <div class="champ">
+          <label for="ajout">Ajouter un support</label>
+          <select id="ajout">
+            <option value="">Choisir un support…</option>
+            <optgroup label="Fonds Actions">
+            <option value="0">Candriam Equities L Biotech (C)  ·  2,99 %/an</option>
+            <option value="1">Comgest Renaissance Europe (C)  ·  2,71 %/an</option>
+            <option value="2">Magellan (C)  ·  2,70 %/an</option>
+            <option value="3">Conservateur Actions Euro (C)  ·  2,83 %/an</option>
+            <option value="4">Conservateur Actions Monde (C)  ·  3,08 %/an</option>
+            <option value="5">CPR Global Silver Age (E)  ·  3,28 %/an</option>
+            <option value="6">CPR Invest - Food For Gene (A)  ·  2,81 %/an</option>
+            <option value="7">CPR Invest Climate Action (A)  ·  2,91 %/an</option>
+            <option value="8">Centifolia (C)  ·  3,35 %/an</option>
+            <option value="9">DNCA Invest SRI Norden Europe (A)  ·  2,88 %/an</option>
+            <option value="10">EdR Fund - China (A)  ·  3,13 %/an</option>
+            <option value="11">EdR India (A)  ·  3,27 %/an</option>
+            <option value="12">EdR Fund - US Value (R)  ·  3,57 %/an</option>
+            <option value="13">EdR Fund - Big Data (A)  ·  3,02 %/an</option>
+            <option value="14">FF - World Fund (A)  ·  2,85 %/an</option>
+            <option value="15">FF - Sustainable W & W Fund (A)  ·  2,86 %/an</option>
+            <option value="16">FF - Sustainable Demographics Fund (A)  ·  2,87 %/an</option>
+            <option value="17">Echiquier Artificial Intel, (B)  ·  2,71 %/an</option>
+            <option value="18">Echiquier Positive Impact Europe (A)  ·  2,77 %/an</option>
+            <option value="19">La Française IP Carbon Impact Glb (R)  ·  2,96 %/an</option>
+            <option value="20">Moneta Multi Caps (C)  ·  2,45 %/an</option>
+            <option value="21">ODDO BHF Avenir (CR-EUR)  ·  2,68 %/an</option>
+            <option value="22">ODDO BHF Avenir Europe (CR-EUR)  ·  2,85 %/an</option>
+            <option value="23">ODDO BHF Immobilier (CR-EUR)  ·  2,75 %/an</option>
+            <option value="24">OFI RS Croissance Durable et Solidaire (C)  ·  2,04 %/an</option>
+            <option value="25">Conservateur Emploi Durable (C)  ·  2,16 %/an</option>
+            <option value="26">Palatine Planète (R)  ·  3,26 %/an</option>
+            <option value="27">Palatine France Small Cap (I)  ·  2,16 %/an</option>
+            <option value="28">Pictet - Clean Energy Transition (P)  ·  2,95 %/an</option>
+            <option value="29">Pictet - Nutrition (P)  ·  2,96 %/an</option>
+            <option value="30">Pictet - Premium Brands (P)  ·  2,95 %/an</option>
+            </optgroup>
+            <optgroup label="Fonds Obligations">
+            <option value="31">Conservateur Horizon 2031 (C)  ·  1,96 %/an</option>
+            <option value="32">Conservateur Obligations Moyen Terme (C)  ·  2,09 %/an</option>
+            <option value="33">DNCA Invest Flex Inflation (B)  ·  2,46 %/an</option>
+            <option value="34">La Française Obligation Carbon Impact (C)  ·  1,98 %/an</option>
+            <option value="35">ODDO BHF Sust Credit Opportunities (CR-EUR)  ·  2,09 %/an</option>
+            </optgroup>
+            <optgroup label="Fonds Mixtes">
+            <option value="36">Sextant Grand Large (A)  ·  2,66 %/an</option>
+            <option value="37">Carmignac Patrimoine (A)  ·  2,47 %/an</option>
+            <option value="38">Conservateur Diversifié Réactif (C)  ·  2,61 %/an</option>
+            <option value="39">Conservateur Diversifié (C)  ·  2,54 %/an</option>
+            <option value="40">Conservateur Actions Flexibles (C)  ·  2,88 %/an</option>
+            <option value="41">Conservateur Immo-Or (C)  ·  3,03 %/an</option>
+            <option value="42">Conservateur Reverso (C)  ·  2,51 %/an</option>
+            <option value="43">Conservateur Rendement Flexible (C)  ·  2,84 %/an</option>
+            <option value="44">CPR Croissance Réactive (P)  ·  2,90 %/an</option>
+            <option value="45">Eurose (C)  ·  2,46 %/an</option>
+            <option value="46">DNCA Invest - Convertibles (B)  ·  2,90 %/an</option>
+            <option value="47">R-co Valor (C)  ·  2,44 %/an</option>
+            <option value="48">Tikehau International Cross Assets (R)  ·  2,61 %/an</option>
+            </optgroup>
+            <optgroup label="Fonds Monétaires">
+            <option value="49">Conservateur Obligations Court Terme (C)  ·  1,74 %/an</option>
+            <option value="50">Palatine Monétaire Court Terme (R)  ·  1,20 %/an</option>
+            <option value="51">TF - Tikehau Short Duration (R)  ·  2,10 %/an</option>
+            </optgroup>
+          </select>
+          <p class="aide">Cumulez autant de supports que nécessaire, puis ajustez les poids ci-dessous.</p>
+        </div>
+
+        <div id="alloc"><p class="alloc-vide">Si ce message reste affiché, le fichier est ouvert dans un lecteur qui n'exécute pas les scripts. Enregistrez-le sur votre disque et ouvrez-le par double-clic dans Chrome, Edge ou Firefox.</p></div>
+        <div class="alloc-pied">
+          <span id="allocTotal"></span>
+          <button type="button" class="lien" id="equilibrer">Répartir également</button>
+        </div>
+        <p class="aide" id="detailFonds"></p>
+
+        <div class="champ" style="margin-top:16px">
+          <label for="feA">Frais sur versement (%)</label>
+          <input type="number" id="feA" value="3" step="0.25" min="0" max="10">
+        </div>
+
+        <hr class="sep">
+        <p class="legende"><b>Hypothèse</b> de rendement</p>
+
+        <div class="champ">
+          <div class="bascule" role="group">
+            <button type="button" id="mEgal" aria-pressed="true">Même performance brute<br>(isole l'effet des frais)</button>
+            <button type="button" id="mDist" aria-pressed="false">Hypothèses<br>distinctes</button>
+          </div>
+        </div>
+
+        <div id="blocEgal">
+          <div class="champ">
+            <label for="brut">Performance brute annuelle des deux placements (%)</label>
+            <input type="number" id="brut" value="5" step="0.25" min="-5" max="20">
+            <p class="aide">Les deux supports partent du même rendement avant frais. Seuls les frais expliquent alors l'écart final.</p>
+          </div>
+        </div>
+
+        <div id="blocDist" hidden>
+          <div class="champ">
+            <label for="netT">Rendement net annuel de la tontine (%)</label>
+            <input type="number" id="netT" value="4.5" step="0.25" min="-5" max="20">
+          </div>
+          <div class="champ">
+            <label for="srcA">Rendement retenu pour l'unité de compte</label>
+            <select id="srcA">
+              <option value="fin5">Performance finale nette — moyenne 5 ans</option>
+              <option value="fin1">Performance finale nette — annuelle N-1</option>
+              <option value="manuel">Saisie manuelle</option>
+            </select>
+          </div>
+          <div class="champ" id="champNetA" hidden>
+            <label for="netA">Rendement net annuel de l'UC (%)</label>
+            <input type="number" id="netA" value="3" step="0.25" min="-10" max="20">
+          </div>
+          <p class="aide">Une performance passée ne préjuge pas des performances futures.</p>
+        </div>
+
+      </div>
+    </form>
+
+    <!-- ================= RÉSULTATS ================= -->
+    <div>
+
+      <div class="verdict">
+        <div class="eyebrow">Lecture en coût annuel</div>
+        <p id="verdict"></p>
+      </div>
+
+      <div class="chiffres">
+        <div class="chiffre">
+          <div class="k">Coût annuel équivalent — tontine</div>
+          <div class="v t" id="kTfaT">—</div>
+          <div class="u" id="kTfaTsub"></div>
+        </div>
+        <div class="chiffre">
+          <div class="k">Coût annuel équivalent — assurance-vie</div>
+          <div class="v a" id="kTfaA">—</div>
+          <div class="u" id="kTfaAsub"></div>
+        </div>
+        <div class="chiffre">
+          <div class="k">Point de bascule</div>
+          <div class="v d" id="kBascule">—</div>
+          <div class="u" id="kBasculeSub"></div>
+        </div>
+      </div>
+
+      <figure class="carte figure" style="margin:0 0 24px">
+        <p class="titre">Le coût annuel équivalent selon la durée de détention</p>
+        <div class="cles">
+          <span><i style="background:var(--bronze)"></i>Tontine</span>
+          <span><i style="background:var(--ardoise)"></i>Assurance-vie UC</span>
+        </div>
+        <div id="g1"></div>
+        <figcaption>Le frais d'entrée est prélevé une seule fois, puis s'étale sur toute la durée : plus la détention est longue, plus son poids annuel s'efface. Les frais de gestion, eux, se répètent à l'identique chaque année et ne s'amortissent jamais. Les deux courbes se croisent au point de bascule.</figcaption>
+      </figure>
+
+      <figure class="carte figure" style="margin:0 0 24px">
+        <p class="titre">Évolution du capital</p>
+        <div class="cles">
+          <span><i style="background:var(--bronze)"></i>Tontine</span>
+          <span><i style="background:var(--ardoise)"></i>Assurance-vie UC</span>
+          <span><i style="background:var(--brume)"></i>Capital avant frais</span>
+        </div>
+        <div id="g2"></div>
+        <figcaption id="cap2"></figcaption>
+      </figure>
+
+      <div class="carte figure" style="margin:0 0 24px">
+        <p class="titre">Détail année par année</p>
+        <table>
+          <thead>
+            <tr><th>Échéance</th><th>Tontine</th><th>Assurance-vie</th><th>Écart</th><th>Frais cumulés tontine</th><th>Frais cumulés AV</th></tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="carte figure" style="margin:0 0 24px">
+        <p class="titre">Coût annuel équivalent, support par support</p>
+        <table>
+          <thead>
+            <tr><th>Support</th><th>Poids</th><th>SRI</th><th>Frais totaux</th><th>Coût annuel équiv.</th><th>Écart / tontine</th></tr>
+          </thead>
+          <tbody id="tbodyF"></tbody>
+        </table>
+        <figcaption>Chaque support est ramené à son coût annuel équivalent sur la durée retenue, frais d'entrée du contrat inclus. Les frais de gestion du contrat (0,96 %) s'ajoutent à ceux de chaque unité de compte.</figcaption>
+      </div>
+
+      <div class="script">
+        <h3>À dire au client</h3>
+        <div id="script"></div>
+      </div>
+
+      <div class="reserves">
+        <h3>Ce qui ne se lit pas dans les frais</h3>
+        <p>À présenter systématiquement : le coût n'est qu'un critère parmi d'autres, et l'écart de frais ne suffit pas à fonder un conseil.</p>
+        <ul>
+          <li><b>Disponibilité.</b> Le capital de la tontine est bloqué jusqu'au terme de l'association. L'assurance-vie reste rachetable à tout moment, totalement ou partiellement.</li>
+          <li><b>Décès avant le terme.</b> Le sort du capital dépend de l'option de contre-assurance retenue lors de l'adhésion. À vérifier au contrat et à expliquer avant toute signature.</li>
+          <li><b>Capital non garanti des deux côtés.</b> Ni la tontine ni les unités de compte ne garantissent le capital. Les valeurs fluctuent à la hausse comme à la baisse.</li>
+          <li><b>Pas d'arbitrage en tontine.</b> L'assurance-vie permet de modifier l'allocation en cours de vie du contrat ; l'adhésion tontinière fige l'engagement.</li>
+          <li><b>Clause bénéficiaire et transmission.</b> Les régimes civils et fiscaux diffèrent. À traiter séparément de la question des frais.</li>
+          <li><b>Fiscalité des gains.</b> Non intégrée à cette simulation : elle dépend de l'antériorité, du montant des primes et de la situation du souscripteur.</li>
+          <li><b>Le comparateur n'a pas de vainqueur imposé.</b> Sur une durée courte, ou face à un support peu chargé, l'assurance-vie ressort gagnante — et l'outil l'affiche.</li>
+        </ul>
+        <p class="mention">
+          Simulation à caractère pédagogique, établie à partir d'hypothèses saisies par le conseiller. Elle ne constitue ni une offre, ni un engagement contractuel, ni une projection de rendement. Les performances des unités de compte sont issues du tableau d'information relatif aux supports du contrat, exercice 2024 ; les performances passées ne préjugent pas des performances futures. L'assureur ne s'engage que sur le nombre d'unités de compte, et non sur leur valeur. Se reporter aux conditions générales, aux Documents d'Informations Clés et à la notice de l'association tontinière.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('error', function(e){
+  var d=document.getElementById('diag');
+  if(d){ d.style.display='block';
+    d.textContent='Erreur JavaScript : '+e.message+(e.lineno?' (ligne '+e.lineno+')':'')+'. Signalez ce message.'; }
+});
+</script>
+<script>
+/* ============================================================
+   Supports — tableau d'information relatif aux supports, exercice 2024
+   b = frais de gestion UC | c = 0,96 % frais de contrat
+   brut1/brut5 = performance de l'UC (A)
+   fin1/fin5   = performance finale (A-B-C)
+   ============================================================ */
+const C_CONTRAT = 0.96;
+const FONDS = [
+{cat:"Actions",isin:"LU1120766388",nom:"Candriam Equities L Biotech (C)",sg:"Candriam",sri:5,brut1:11.38,brut5:8.35,b:2.03,tot:2.99,fin1:8.39,fin5:5.36},
+{cat:"Actions",isin:"FR0000295230",nom:"Comgest Renaissance Europe (C)",sg:"COMGEST",sri:4,brut1:1.96,brut5:9.27,b:1.75,tot:2.71,fin1:-0.75,fin5:6.56},
+{cat:"Actions",isin:"FR0000292278",nom:"Magellan (C)",sg:"COMGEST",sri:4,brut1:6.27,brut5:-2.50,b:1.74,tot:2.70,fin1:3.57,fin5:-5.20},
+{cat:"Actions",isin:"FR0014008EI2",nom:"Conservateur Actions Euro (C)",sg:"Conservateur Gestion Valor",sri:5,brut1:10.21,brut5:16.87,b:1.87,tot:2.83,fin1:7.38,fin5:14.04},
+{cat:"Actions",isin:"FR0010564229",nom:"Conservateur Actions Monde (C)",sg:"Conservateur Gestion Valor",sri:4,brut1:19.67,brut5:9.29,b:2.12,tot:3.08,fin1:16.59,fin5:6.21},
+{cat:"Actions",isin:"FR0012844140",nom:"CPR Global Silver Age (E)",sg:"CPR AM",sri:4,brut1:17.18,brut5:6.65,b:2.32,tot:3.28,fin1:13.90,fin5:3.37},
+{cat:"Actions",isin:"LU1653748860",nom:"CPR Invest - Food For Gene (A)",sg:"CPR AM",sri:4,brut1:11.68,brut5:4.68,b:1.85,tot:2.81,fin1:8.87,fin5:1.87},
+{cat:"Actions",isin:"LU1902443420",nom:"CPR Invest Climate Action (A)",sg:"CPR AM",sri:4,brut1:23.36,brut5:11.15,b:1.95,tot:2.91,fin1:20.45,fin5:8.24},
+{cat:"Actions",isin:"FR0007076930",nom:"Centifolia (C)",sg:"DNCA Finance",sri:5,brut1:1.78,brut5:5.29,b:2.39,tot:3.35,fin1:-1.57,fin5:1.94},
+{cat:"Actions",isin:"LU1490785091",nom:"DNCA Invest SRI Norden Europe (A)",sg:"DNCA Finance",sri:4,brut1:10.64,brut5:9.88,b:1.92,tot:2.88,fin1:7.76,fin5:7.00},
+{cat:"Actions",isin:"LU1160365091",nom:"EdR Fund - China (A)",sg:"Edmond de Rothschild AM",sri:5,brut1:27.06,brut5:-1.57,b:2.17,tot:3.13,fin1:23.93,fin5:-4.70},
+{cat:"Actions",isin:"FR0010479931",nom:"EdR India (A)",sg:"Edmond de Rothschild AM",sri:5,brut1:27.96,brut5:14.70,b:2.31,tot:3.27,fin1:24.69,fin5:11.43},
+{cat:"Actions",isin:"LU1103305709",nom:"EdR Fund - US Value (R)",sg:"Edmond de Rothschild AM",sri:5,brut1:5.79,brut5:9.79,b:2.61,tot:3.57,fin1:2.22,fin5:6.22},
+{cat:"Actions",isin:"LU1244893696",nom:"EdR Fund - Big Data (A)",sg:"Edmond de Rothschild AM",sri:4,brut1:20.77,brut5:15.31,b:2.06,tot:3.02,fin1:17.75,fin5:12.29},
+{cat:"Actions",isin:"LU1261432659",nom:"FF - World Fund (A)",sg:"FIL Investment Management",sri:4,brut1:22.18,brut5:11.70,b:1.89,tot:2.85,fin1:19.33,fin5:8.85},
+{cat:"Actions",isin:"LU1892829828",nom:"FF - Sustainable W & W Fund (A)",sg:"FIL Investment Management",sri:4,brut1:8.82,brut5:5.95,b:1.90,tot:2.86,fin1:5.96,fin5:3.09},
+{cat:"Actions",isin:"LU0528228074",nom:"FF - Sustainable Demographics Fund (A)",sg:"FIL Investment Management",sri:4,brut1:10.40,brut5:7.82,b:1.91,tot:2.87,fin1:7.53,fin5:4.95},
+{cat:"Actions",isin:"LU1819480192",nom:"Echiquier Artificial Intel. (B)",sg:"La Financière de l'Echiquier",sri:5,brut1:38.04,brut5:14.60,b:1.75,tot:2.71,fin1:35.33,fin5:11.89},
+{cat:"Actions",isin:"FR0010863688",nom:"Echiquier Positive Impact Europe (A)",sg:"La Financière de l'Echiquier",sri:4,brut1:8.02,brut5:7.12,b:1.81,tot:2.77,fin1:5.25,fin5:4.35},
+{cat:"Actions",isin:"LU1744646933",nom:"La Française IP Carbon Impact Glb (R)",sg:"La Française AM",sri:4,brut1:5.08,brut5:7.96,b:2.00,tot:2.96,fin1:2.12,fin5:5.00},
+{cat:"Actions",isin:"FR0010298596",nom:"Moneta Multi Caps (C)",sg:"Moneta AM",sri:4,brut1:-1.10,brut5:5.65,b:1.49,tot:2.45,fin1:-3.55,fin5:3.20},
+{cat:"Actions",isin:"FR0000989899",nom:"ODDO BHF Avenir (CR-EUR)",sg:"ODDO BHF AM SAS",sri:4,brut1:-6.27,brut5:2.92,b:1.72,tot:2.68,fin1:-8.95,fin5:0.24},
+{cat:"Actions",isin:"FR0000974149",nom:"ODDO BHF Avenir Europe (CR-EUR)",sg:"ODDO BHF AM SAS",sri:4,brut1:-1.25,brut5:1.77,b:1.89,tot:2.85,fin1:-4.10,fin5:-1.08},
+{cat:"Actions",isin:"FR0000989915",nom:"ODDO BHF Immobilier (CR-EUR)",sg:"ODDO BHF AM SAS",sri:5,brut1:-0.75,brut5:-3.78,b:1.79,tot:2.75,fin1:-3.50,fin5:-6.53},
+{cat:"Actions",isin:"FR0000983819",nom:"OFI RS Croissance Durable et Solidaire (C)",sg:"OFI AM",sri:4,brut1:7.09,brut5:6.15,b:1.08,tot:2.04,fin1:5.05,fin5:4.11},
+{cat:"Actions",isin:"FR0010038257",nom:"Conservateur Emploi Durable (C)",sg:"Palatine AM",sri:4,brut1:0.84,brut5:6.38,b:1.20,tot:2.16,fin1:-1.32,fin5:4.22},
+{cat:"Actions",isin:"FR0010649079",nom:"Palatine Planète (R)",sg:"Palatine AM",sri:4,brut1:3.24,brut5:6.93,b:2.30,tot:3.26,fin1:-0.02,fin5:3.67},
+{cat:"Actions",isin:"FR0000978439",nom:"Palatine France Small Cap (I)",sg:"Palatine AM",sri:5,brut1:-9.11,brut5:3.06,b:1.20,tot:2.16,fin1:-11.27,fin5:0.90},
+{cat:"Actions",isin:"LU0280435388",nom:"Pictet - Clean Energy Transition (P)",sg:"Pictet AM",sri:5,brut1:13.05,brut5:14.38,b:1.99,tot:2.95,fin1:10.10,fin5:11.43},
+{cat:"Actions",isin:"LU0366534344",nom:"Pictet - Nutrition (P)",sg:"Pictet AM",sri:4,brut1:7.59,brut5:3.33,b:2.00,tot:2.96,fin1:4.63,fin5:0.37},
+{cat:"Actions",isin:"LU0217139020",nom:"Pictet - Premium Brands (P)",sg:"Pictet AM",sri:5,brut1:15.23,brut5:12.50,b:1.99,tot:2.95,fin1:12.28,fin5:9.55},
+
+{cat:"Obligations",isin:"FR001400PL02",nom:"Conservateur Horizon 2031 (C)",sg:"Conservateur Gestion Valor",sri:3,brut1:null,brut5:null,b:1.00,tot:1.96,fin1:null,fin5:null},
+{cat:"Obligations",isin:"FR0010564328",nom:"Conservateur Obligations Moyen Terme (C)",sg:"Conservateur Gestion Valor",sri:2,brut1:4.21,brut5:1.77,b:1.13,tot:2.09,fin1:2.12,fin5:-0.32},
+{cat:"Obligations",isin:"LU1694790202",nom:"DNCA Invest Flex Inflation (B)",sg:"DNCA Finance",sri:3,brut1:1.33,brut5:3.97,b:1.50,tot:2.46,fin1:-1.13,fin5:1.51},
+{cat:"Obligations",isin:"FR0010915314",nom:"La Française Obligation Carbon Impact (C)",sg:"La Française AM",sri:2,brut1:4.95,brut5:0.35,b:1.02,tot:1.98,fin1:2.97,fin5:-1.63},
+{cat:"Obligations",isin:"LU1752460292",nom:"ODDO BHF Sust Credit Opportunities (CR-EUR)",sg:"ODDO BHF AM SAS",sri:2,brut1:4.80,brut5:2.71,b:1.13,tot:2.09,fin1:2.71,fin5:0.62},
+
+{cat:"Mixtes",isin:"FR0010286013",nom:"Sextant Grand Large (A)",sg:"Amiral Gestion",sri:3,brut1:2.88,brut5:2.98,b:1.70,tot:2.66,fin1:0.22,fin5:0.32},
+{cat:"Mixtes",isin:"FR0010135103",nom:"Carmignac Patrimoine (A)",sg:"Carmignac Gestion",sri:3,brut1:8.57,brut5:3.52,b:1.51,tot:2.47,fin1:6.10,fin5:1.05},
+{cat:"Mixtes",isin:"FR0010489542",nom:"Conservateur Diversifié Réactif (C)",sg:"Conservateur Gestion Valor",sri:3,brut1:5.89,brut5:3.28,b:1.65,tot:2.61,fin1:3.28,fin5:0.67},
+{cat:"Mixtes",isin:"FR0010564336",nom:"Conservateur Diversifié (C)",sg:"Conservateur Gestion Valor",sri:3,brut1:5.23,brut5:2.62,b:1.58,tot:2.54,fin1:2.69,fin5:0.08},
+{cat:"Mixtes",isin:"FR0013256930",nom:"Conservateur Actions Flexibles (C)",sg:"Conservateur Gestion Valor",sri:3,brut1:0.15,brut5:4.49,b:1.92,tot:2.88,fin1:-2.73,fin5:1.61},
+{cat:"Mixtes",isin:"FR0011199314",nom:"Conservateur Immo-Or (C)",sg:"Conservateur Gestion Valor",sri:3,brut1:8.56,brut5:2.89,b:2.07,tot:3.03,fin1:5.53,fin5:-0.14},
+{cat:"Mixtes",isin:"FR0011175652",nom:"Conservateur Reverso (C)",sg:"Conservateur Gestion Valor",sri:3,brut1:1.79,brut5:-2.43,b:1.55,tot:2.51,fin1:-0.72,fin5:-4.94},
+{cat:"Mixtes",isin:"FR0013087152",nom:"Conservateur Rendement Flexible (C)",sg:"Conservateur Gestion Valor",sri:3,brut1:6.16,brut5:4.35,b:1.88,tot:2.84,fin1:3.32,fin5:1.51},
+{cat:"Mixtes",isin:"FR0010097683",nom:"CPR Croissance Réactive (P)",sg:"CPR AM",sri:3,brut1:8.34,brut5:4.49,b:1.94,tot:2.90,fin1:5.44,fin5:1.59},
+{cat:"Mixtes",isin:"FR0007051040",nom:"Eurose (C)",sg:"DNCA Finance",sri:3,brut1:4.50,brut5:3.65,b:1.50,tot:2.46,fin1:2.04,fin5:1.19},
+{cat:"Mixtes",isin:"LU0512124107",nom:"DNCA Invest - Convertibles (B)",sg:"DNCA Finance",sri:3,brut1:7.38,brut5:1.32,b:1.94,tot:2.90,fin1:4.48,fin5:-1.58},
+{cat:"Mixtes",isin:"FR0011253624",nom:"R-co Valor (C)",sg:"Rothschild & Co AM",sri:4,brut1:18.19,brut5:9.32,b:1.48,tot:2.44,fin1:15.75,fin5:6.88},
+{cat:"Mixtes",isin:"LU2147879543",nom:"Tikehau International Cross Assets (R)",sg:"Tikehau IM",sri:3,brut1:8.01,brut5:3.18,b:1.65,tot:2.61,fin1:5.40,fin5:0.57},
+
+{cat:"Monétaires",isin:"FR0011461326",nom:"Conservateur Obligations Court Terme (C)",sg:"Conservateur Gestion Valor",sri:2,brut1:4.53,brut5:1.49,b:0.78,tot:1.74,fin1:2.79,fin5:-0.25},
+{cat:"Monétaires",isin:"FR0013287315",nom:"Palatine Monétaire Court Terme (R)",sg:"Palatine AM",sri:1,brut1:4.01,brut5:1.53,b:0.24,tot:1.20,fin1:2.81,fin5:0.33},
+{cat:"Monétaires",isin:"LU1585265066",nom:"TF - Tikehau Short Duration (R)",sg:"Tikehau IM",sri:2,brut1:5.69,brut5:2.57,b:1.14,tot:2.10,fin1:3.59,fin5:0.47}
+];
+
+/* ---------- utilitaires ---------- */
+const $ = id => document.getElementById(id);
+const eur = n => new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+const pct = (n,d=2) => n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}) + ' %';
+
+/* coût annuel équivalent : le taux constant qui reproduit le même coût total sur n années */
+function tfa(fraisEntree, fraisAnnuels, n){
+  return 1 - Math.pow(1-fraisEntree/100, 1/n) * (1-fraisAnnuels/100);
+}
+
+/* ============================================================
+   Allocation : plusieurs supports pondérés
+   ============================================================ */
+let alloc = [ {i: FONDS.findIndex(f=>f.isin==='FR0010564336'), w: 100} ];
+
+function remplirAjout(){
+  const sel = $('ajout');
+  Array.prototype.forEach.call(sel.options, o=>{
+    if(o.value===''){ return; }
+    const pris = alloc.some(a=>a.i===+o.value);
+    o.hidden = pris; o.disabled = pris;
+  });
+  Array.prototype.forEach.call(sel.getElementsByTagName('optgroup'), g=>{
+    g.hidden = !Array.prototype.some.call(g.children, o=>!o.disabled);
+  });
+  sel.value = '';
+}
+
+function rendreAlloc(){
+  const box = $('alloc');
+  if(!alloc.length){
+    box.innerHTML = '<p class="alloc-vide">Aucun support sélectionné. Ajoutez-en au moins un.</p>';
+  } else {
+    box.innerHTML = alloc.map((a,k)=>{
+      const f = FONDS[a.i];
+      return '<div class="ligne-alloc">'
+        + '<span class="nom">'+f.nom+'<small>'+f.tot.toLocaleString('fr-FR',{minimumFractionDigits:2})+' %/an · SRI '+f.sri+'</small></span>'
+        + '<input type="number" min="0" max="100" step="1" value="'+a.w+'" data-k="'+k+'" aria-label="Poids de '+f.nom+'">'
+        + '<button type="button" class="sup" data-sup="'+k+'" aria-label="Retirer">&times;</button>'
+        + '</div>';
+    }).join('');
+    box.querySelectorAll('input').forEach(inp=>{
+      inp.addEventListener('input',()=>{ alloc[+inp.dataset.k].w = Math.max(0,+inp.value||0); majTotal(); calc(); });
+    });
+    box.querySelectorAll('.sup').forEach(b=>{
+      b.addEventListener('click',()=>{ alloc.splice(+b.dataset.sup,1); function signaler(e){
+  var d=document.getElementById('diag');
+  if(d){ d.style.display='block';
+    d.textContent='Erreur JavaScript : '+(e && e.message ? e.message : e)+'. Signalez ce message.'; }
+}
+try{ remplirAjout(); rendreAlloc(); }catch(e){ signaler(e); } calc(); });
+    });
+  }
+  majTotal();
+}
+
+function majTotal(){
+  const t = alloc.reduce((s,a)=>s+a.w,0);
+  const el = $('allocTotal');
+  el.textContent = 'Total ' + t.toLocaleString('fr-FR',{maximumFractionDigits:1}) + ' %';
+  el.className = Math.abs(t-100) < 0.01 ? '' : 'hors';
+}
+
+$('ajout').addEventListener('change', e=>{
+  if(e.target.value==='') return;
+  alloc.push({i:+e.target.value, w:0});
+  equilibrer();
+  remplirAjout(); rendreAlloc(); calc();
+});
+
+function equilibrer(){
+  const n = alloc.length; if(!n) return;
+  const base = Math.floor(100/n);
+  alloc.forEach(a=>a.w=base);
+  alloc[0].w += 100 - base*n;
+}
+$('equilibrer').addEventListener('click', ()=>{ equilibrer(); rendreAlloc(); calc(); });
+
+/* agrégats pondérés de l'allocation */
+function agreger(){
+  const t = alloc.reduce((s,a)=>s+a.w,0);
+  if(!alloc.length || t<=0) return null;
+  const p = a => a.w/t;
+  const moy = cle => {
+    let sw=0, sv=0;
+    alloc.forEach(a=>{ const v=FONDS[a.i][cle]; if(v!==null && v!==undefined && !isNaN(v)){ sw+=a.w; sv+=a.w*v; } });
+    return sw>0 ? sv/sw : null;
+  };
+  return {
+    tot: alloc.reduce((s,a)=>s+p(a)*FONDS[a.i].tot,0),
+    b:   alloc.reduce((s,a)=>s+p(a)*FONDS[a.i].b,0),
+    fin1: moy('fin1'),
+    fin5: moy('fin5'),
+    label: alloc.length===1 ? FONDS[alloc[0].i].nom : 'l\'allocation de ' + alloc.length + ' supports',
+    total: t
+  };
+}
+
+remplirAjout(); rendreAlloc();
+
+let mode = 'egal';
+$('mEgal').onclick = ()=>{ mode='egal'; $('mEgal').setAttribute('aria-pressed','true'); $('mDist').setAttribute('aria-pressed','false'); $('blocEgal').hidden=false; $('blocDist').hidden=true; calc(); };
+$('mDist').onclick = ()=>{ mode='dist'; $('mDist').setAttribute('aria-pressed','true'); $('mEgal').setAttribute('aria-pressed','false'); $('blocEgal').hidden=true; $('blocDist').hidden=false; calc(); };
+$('srcA').onchange = ()=>{ $('champNetA').hidden = $('srcA').value!=='manuel'; calc(); };
+
+/* ============================================================
+   MOTEUR
+   ============================================================ */
+function calc(){
+  const V   = Math.max(0, +$('montant').value || 0);
+  const n   = +$('duree').value;
+  const feT = +$('feT').value, fgT = +$('fgT').value;
+  const feA = +$('feA').value;
+  const W = agreger();
+  $('dureeAff').textContent = n;
+
+  if(!W){
+    $('detailFonds').textContent = 'Sélectionnez au moins un support et un poids supérieur à zéro.';
+    $('verdict').innerHTML = 'En attente d\'une allocation à comparer.';
+    ['kTfaT','kTfaA','kBascule'].forEach(id=>$(id).textContent='—');
+    $('tbody').innerHTML=''; $('tbodyF').innerHTML=''; $('script').innerHTML='';
+    $('g1').innerHTML=''; $('g2').innerHTML=''; $('cap2').textContent='';
+    return;
+  }
+  const fgA = W.tot;
+
+  $('detailFonds').textContent =
+    (alloc.length===1 ? FONDS[alloc[0].i].sg + ' · ISIN ' + FONDS[alloc[0].i].isin + ' — ' : 'Moyenne pondérée — ')
+    + 'frais UC ' + pct(W.b) + ' + frais de contrat ' + pct(C_CONTRAT) + ' = ' + pct(W.tot) + ' par an.'
+    + (Math.abs(W.total-100)>0.01 ? ' Les poids sont ramenés à 100 % pour le calcul.' : '');
+
+  /* rendements nets annuels appliqués au capital */
+  let netT, netA, brut = null, note;
+  if(mode==='egal'){
+    brut = +$('brut').value;
+    netT = (1+brut/100)*(1-fgT/100)-1;
+    netA = (1+brut/100)*(1-fgA/100)-1;
+    note = 'Hypothèse commune : ' + pct(brut) + ' brut par an avant frais.';
+  } else {
+    netT = (+$('netT').value)/100;
+    const src = $('srcA').value;
+    let v = src==='manuel' ? +$('netA').value : (src==='fin1' ? W.fin1 : W.fin5);
+    if(v===null || v===undefined || isNaN(v)){ v = +$('netA').value; }
+    netA = v/100;
+    note = 'Hypothèses distinctes : tontine ' + pct(netT*100) + ' net, UC ' + pct(netA*100) + ' net par an.';
+  }
+  netT = netT*100; netA = netA*100;
+
+  /* trajectoires */
+  const capT=[V*(1-feT/100)], capA=[V*(1-feA/100)], capBrut=[V];
+  const gBrut = mode==='egal' ? brut : Math.max(netT, netA);
+  for(let y=1; y<=n; y++){
+    capT.push(capT[y-1]*(1+netT/100));
+    capA.push(capA[y-1]*(1+netA/100));
+    capBrut.push(capBrut[y-1]*(1+gBrut/100));
+  }
+
+  const finT = capT[n], finA = capA[n];
+  const tT = tfa(feT,fgT,n)*100, tA = tfa(feA,fgA,n)*100;
+
+  /* point de bascule */
+  let bascule = null;
+  for(let y=1; y<=40; y++){ if(tfa(feT,fgT,y) <= tfa(feA,fgA,y)){ bascule = y; break; } }
+
+  /* ---- chiffres clés ---- */
+  $('kTfaT').textContent = pct(tT);
+  $('kTfaTsub').textContent = fgT>0
+    ? pct(feT,1)+' une fois + '+pct(fgT)+'/an, lissés sur '+n+' ans'
+    : pct(feT,1)+' prélevés une seule fois, lissés sur '+n+' ans';
+  $('kTfaA').textContent = pct(tA);
+  $('kTfaAsub').textContent = pct(feA,1)+' une fois + '+pct(fgA)+'/an, chaque année';
+  if(bascule && bascule <= 8){
+    $('kBascule').textContent = 'dès 8 ans';
+    $('kBascule').className = 'v t';
+    $('kBasculeSub').textContent = 'Seuil atteint à ' + bascule + ' ans, soit avant la durée minimale de souscription';
+  } else if(bascule && bascule <= 25){
+    $('kBascule').textContent = bascule + ' ans';
+    $('kBascule').className = 'v ' + (n>=bascule ? 't' : 'd');
+    $('kBasculeSub').textContent = n>=bascule
+      ? 'Durée retenue ('+n+' ans) au-delà du seuil'
+      : 'Durée retenue ('+n+' ans) en deçà du seuil';
+  } else {
+    $('kBascule').textContent = '—';
+    $('kBascule').className = 'v d';
+    $('kBasculeSub').textContent = 'Hors de la fenêtre de 8 à 25 ans : la tontine reste plus chargée';
+  }
+
+  /* ---- verdict ---- */
+  const ecart = finT - finA;
+  let v;
+  if(tT < tA){
+    v = 'Sur <em>'+n+' ans</em>, les '+pct(feT,1)+' prélevés une seule fois reviennent à <em>'+pct(tT)+' par an</em>. '
+      + 'Le support en unités de compte, lui, prélève <em>'+pct(tA)+' par an</em>, chaque année, sans interruption.';
+  } else {
+    v = 'Sur <em>'+n+' ans</em>, les '+pct(feT,1)+' prélevés une seule fois reviennent à <em>'+pct(tT)+' par an</em>, '
+      + 'contre <em>'+pct(tA)+' par an</em> pour le support en unités de compte. Sur cette durée, l\'assurance-vie coûte moins cher.';
+  }
+  $('verdict').innerHTML = v;
+
+  /* ---- graphique 1 : coût annuel selon la durée ---- */
+  const xs=[], sT=[], sA=[];
+  for(let y=4;y<=25;y++){ xs.push(y); sT.push(tfa(feT,fgT,y)*100); sA.push(tfa(feA,fgA,y)*100); }
+  ligne('g1', xs, [
+    {d:sT, col:'var(--bronze)'},
+    {d:sA, col:'var(--ardoise)'}
+  ], {
+    yFmt: y=>y.toFixed(1)+' %',
+    xFmt: x=>x+' ans',
+    marqueX: n,
+    bascule: bascule,
+    bande: 8,
+    bandeTexte: 'durée non souscriptible',
+    yMax: Math.max(...sT.slice(2), ...sA)*1.15,
+    yMin: 0
+  });
+
+  /* ---- graphique 2 : capital ---- */
+  const ys=[]; for(let y=0;y<=n;y++) ys.push(y);
+  const all = capT.concat(capA, capBrut);
+  ligne('g2', ys, [
+    {d:capBrut, col:'var(--brume)', tirets:true},
+    {d:capT, col:'var(--bronze)'},
+    {d:capA, col:'var(--ardoise)'}
+  ], {
+    yFmt: y=>Math.round(y/1000)+' k€',
+    xFmt: x=>x===0?'départ':'an '+x,
+    marqueX: null,
+    yMax: Math.max(...all)*1.08,
+    yMin: Math.min(...all)*0.9
+  });
+
+  $('cap2').textContent = note + ' Au terme : ' + eur(finT) + ' en tontine contre ' + eur(finA) +
+    ' en assurance-vie, soit un écart de ' + (ecart>=0?'+':'') + eur(ecart) + '.' +
+    (mode==='egal' ? ' Le trait gris figure le capital sans aucun frais.' : ' Le trait gris figure la trajectoire au meilleur des deux rendements, sans frais.');
+
+  /* ---- tableau ---- */
+  const pas = n<=10 ? 2 : (n<=20 ? 4 : 5);
+  let rows='';
+  const jalons=[];
+  for(let y=pas;y<n;y+=pas) jalons.push(y);
+  jalons.push(n);
+  jalons.forEach(y=>{
+    const fT = capBrut[y]-capT[y], fA = capBrut[y]-capA[y], e = capT[y]-capA[y];
+    rows += '<tr><td>Année '+y+'</td><td>'+eur(capT[y])+'</td><td>'+eur(capA[y])+'</td>'
+         + '<td style="color:'+(e>=0?'var(--vert)':'var(--rouille)')+'">'+(e>=0?'+':'')+eur(e)+'</td>'
+         + '<td>'+eur(Math.max(0,fT))+'</td><td>'+eur(Math.max(0,fA))+'</td></tr>';
+  });
+  $('tbody').innerHTML = rows;
+
+  /* ---- tableau support par support ---- */
+  let rf = '', moinsCher = null;
+  alloc.slice().sort((a,b)=>FONDS[a.i].tot-FONDS[b.i].tot).forEach(a=>{
+    const fo = FONDS[a.i], t = tfa(feA, fo.tot, n)*100, e = t - tT;
+    if(moinsCher===null) moinsCher = t;
+    rf += '<tr><td>'+fo.nom+'</td><td>'+(a.w/W.total*100).toFixed(0)+' %</td><td>'+fo.sri+'/7</td>'
+        + '<td>'+pct(fo.tot)+'</td><td>'+pct(t)+'</td>'
+        + '<td style="color:'+(e>0?'var(--rouille)':'var(--vert)')+'">'+(e>0?'+':'')+pct(e)+'</td></tr>';
+  });
+  rf += '<tr><td>Tontine — '+pct(feT,1)+' à l\'entrée'+(fgT>0?', '+pct(fgT)+'/an':', puis plus rien')+'</td><td>—</td><td>—</td><td>—</td><td>'
+      + pct(tT)+'</td><td>référence</td></tr>';
+  $('tbodyF').innerHTML = rf;
+
+  /* ---- script client ---- */
+  let s = '<p>« Vous avez raison, '+pct(feT,1)+' au départ, c\'est un chiffre qui marque. Mais c\'est la seule fois où l\'on prélève quoi que ce soit'
+        + (fgT>0?'.':' : ensuite, plus aucun frais annuel, pendant '+n+' ans.')
+        + ' Regardons ce que cela représente année après année : <b>'+pct(tT)+' par an</b>. »</p>'
+        + '<p>« En face, ' + (alloc.length===1 ? 'le contrat d\'assurance-vie sur '+W.label : 'votre allocation sur '+alloc.length+' supports')
+        + ' supporte '+pct(fgA)+' de frais chaque année, tous frais confondus — '
+        + pct(W.b)+' sur ' + (alloc.length===1?'le fonds':'les fonds') + ' et '+pct(C_CONTRAT)+' sur le contrat. '
+        + 'Étalé de la même façon, cela fait <b>'+pct(tA)+' par an</b>. »</p>'
+        + (alloc.length>1 ? '<p>« Et ce n\'est pas un effet de moyenne : même le support le moins chargé de cette sélection ressort à '
+            + pct(moinsCher)+' par an. »</p>' : '');
+  if(bascule && bascule<=8) s += '<p>« Le basculement se fait à '+bascule+' ans. Or la tontine ne se souscrit pas en dessous de 8 ans : <b>dès la durée la plus courte possible, elle est déjà moins coûteuse</b>. La question n\'est donc pas le pourcentage d\'entrée, c\'est la durée pendant laquelle vous n\'aurez pas besoin de cet argent. »</p>';
+  else if(bascule && bascule<=25) s += '<p>« Le basculement se fait à <b>'+bascule+' ans</b> : en deçà, l\'assurance-vie coûte moins cher ; au-delà, c\'est la tontine. La question n\'est donc pas le pourcentage d\'entrée, c\'est la durée pendant laquelle vous n\'aurez pas besoin de cet argent. »</p>';
+  else s += '<p>« Sur toute la fenêtre de 8 à 25 ans, l\'assurance-vie reste ici moins chargée. Le choix doit alors se faire sur d\'autres critères que le coût. »</p>';
+  s += '<p>« Et un point que les frais ne disent pas : en tontine, ce capital est bloqué jusqu\'au terme. C\'est le prix de ce coût annuel plus faible. Si vous pouvez avoir besoin de cette somme avant, la question du coût passe au second plan. »</p>';
+  $('script').innerHTML = s;
+}
+
+/* ============================================================
+   Graphique linéaire SVG
+   ============================================================ */
+function ligne(cible, xs, series, opt){
+  const W=760, H=330, m={t:18,r:22,b:38,l:62};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const xMin=xs[0], xMax=xs[xs.length-1];
+  let yMin=opt.yMin, yMax=opt.yMax;
+  if(yMax-yMin < 1e-9) yMax = yMin+1;
+  const X = v => m.l + (v-xMin)/(xMax-xMin)*iw;
+  const Y = v => m.t + ih - (v-yMin)/(yMax-yMin)*ih;
+
+  let g = '';
+  // zone hors durée souscriptible
+  if(opt.bande && opt.bande>xMin){
+    const x0=X(xMin), x1=X(opt.bande);
+    g += `<rect x="${x0}" y="${m.t}" width="${x1-x0}" height="${ih}" fill="#132538" opacity=".055"/>`;
+    g += `<line x1="${x1}" y1="${m.t}" x2="${x1}" y2="${m.t+ih}" stroke="#9BAAB9" stroke-width="1"/>`;
+    if(opt.bandeTexte) g += `<text x="${(x0+x1)/2}" y="${m.t+ih-8}" text-anchor="middle" font-size="10" fill="#5B7189">${opt.bandeTexte}</text>`;
+  }
+  // grille horizontale
+  for(let i=0;i<=4;i++){
+    const val = yMin + (yMax-yMin)*i/4, y = Y(val);
+    g += `<line x1="${m.l}" y1="${y}" x2="${W-m.r}" y2="${y}" stroke="#E2E8ED" stroke-width="1"/>`;
+    g += `<text x="${m.l-10}" y="${y+4}" text-anchor="end" font-size="11" fill="#5B7189" font-family="ui-monospace,monospace">${opt.yFmt(val)}</text>`;
+  }
+  // axe X
+  const nb = Math.min(6, xs.length);
+  for(let i=0;i<nb;i++){
+    const idx = Math.round(i*(xs.length-1)/(nb-1)), xv = xs[idx];
+    g += `<text x="${X(xv)}" y="${H-14}" text-anchor="middle" font-size="11" fill="#5B7189">${opt.xFmt(xv)}</text>`;
+  }
+  // courbes
+  series.forEach(s=>{
+    const pts = s.d.map((v,i)=>`${X(xs[i]).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+    g += `<polyline points="${pts}" fill="none" stroke="${s.col}" stroke-width="${s.tirets?1.5:2.4}" stroke-linejoin="round" stroke-linecap="round"${s.tirets?' stroke-dasharray="4 4"':''}/>`;
+  });
+  // point de bascule
+  if(opt.bascule && opt.bascule<=xMax && opt.bascule>=xMin){
+    const x = X(opt.bascule), yv = Y(series[0].d[xs.indexOf(opt.bascule)]);
+    g += `<line x1="${x}" y1="${m.t}" x2="${x}" y2="${m.t+ih}" stroke="#8F3B2C" stroke-width="1" stroke-dasharray="3 3"/>`;
+    g += `<circle cx="${x}" cy="${yv}" r="4.5" fill="#fff" stroke="#8F3B2C" stroke-width="2"/>`;
+    g += `<text x="${x+8}" y="${m.t+14}" font-size="11" fill="#8F3B2C" font-weight="600">bascule · ${opt.bascule} ans</text>`;
+  }
+  // durée retenue
+  if(opt.marqueX && opt.marqueX<=xMax){
+    const x = X(opt.marqueX);
+    g += `<line x1="${x}" y1="${m.t}" x2="${x}" y2="${m.t+ih}" stroke="#132538" stroke-width="1.5" opacity=".35"/>`;
+    g += `<text x="${x}" y="${m.t-5}" font-size="10.5" fill="#132538" text-anchor="middle" font-weight="600">durée retenue</text>`;
+  }
+  document.getElementById(cible).innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="graphique">${g}</svg>`;
+}
+
+try{
+  Array.prototype.forEach.call(document.querySelectorAll('#params input, #params select'), function(el){
+    if(el.id==='ajout' || el.closest('.ligne-alloc')) return;
+    el.addEventListener('input', calc);
+    el.addEventListener('change', calc);
+  });
+}catch(e){ signaler(e); }
+try{ calc(); }catch(e){ signaler(e); }
+</script>
+</body>
+</html>
